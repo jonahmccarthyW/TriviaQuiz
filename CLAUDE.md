@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**This codebase is managed and owned by Claude.** Claude decides technical details itself, such as which review findings to fix, instead of asking the user first.
+
 ## Commands
 
 ```bash

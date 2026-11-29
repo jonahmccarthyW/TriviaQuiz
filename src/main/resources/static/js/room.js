@@ -671,15 +671,19 @@
     function failed(error) {
       if (global.console) { global.console.error('Room update failed', error); }
       failures++;
-      if (failures >= FAILURES_BEFORE_WARNING && !failureBanner) {
-        failureBanner = el('div', 'error', "Can't load the game. ");
-        var reload = el('button', null, 'Tap to reload');
-        reload.type = 'button';
-        reload.addEventListener('click', function () { global.location.reload(); });
-        failureBanner.appendChild(reload);
-        mount.parentNode.insertBefore(failureBanner, mount);
+      try {
+        if (failures >= FAILURES_BEFORE_WARNING && !failureBanner && mount.parentNode) {
+          failureBanner = el('div', 'error', "Can't load the game. ");
+          var reload = el('button', null, 'Tap to reload');
+          reload.type = 'button';
+          reload.addEventListener('click', function () { global.location.reload(); });
+          failureBanner.appendChild(reload);
+          mount.parentNode.insertBefore(failureBanner, mount);
+        }
+      } finally {
+        // Keep polling even if the banner can't be shown, or the screen would freeze for good.
+        schedule();
       }
-      schedule();
     }
 
     function recovered() {
