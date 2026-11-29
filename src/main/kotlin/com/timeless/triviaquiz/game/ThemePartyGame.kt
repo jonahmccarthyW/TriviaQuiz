@@ -100,7 +100,9 @@ class ThemePartyGame(
     val themeFlash: Duration = Duration.ZERO,
     /** How long the answer stays up before [next] is allowed. Zero by default, for tests. */
     val revealHold: Duration = Duration.ZERO,
-    val tiebreak: Boolean = false
+    val tiebreak: Boolean = false,
+    /** The same hold after a tiebreak question, if longer. Zero by default, for tests. */
+    val tiebreakRevealHold: Duration = Duration.ZERO
 ) {
 
     private val difficulties = roundDifficulties(roundCounts)
@@ -286,9 +288,15 @@ class ThemePartyGame(
     }
 
     /** When [next] becomes allowed, or null outside a reveal. */
-    fun nextAllowedAt(): Instant? = turn?.takeIf { stage == PartyStage.REVEAL }?.revealedAt?.plus(revealHold)
+    fun nextAllowedAt(): Instant? {
+        val hold = if (inTiebreak) maxOf(revealHold, tiebreakRevealHold) else revealHold
+        return turn?.takeIf { stage == PartyStage.REVEAL }?.revealedAt?.plus(hold)
+    }
 
-    /** Ends a revealed turn. Any player may do it, once the answer has been up for [revealHold]. */
+    /**
+     * Ends a revealed turn. Any player may do it, once the answer has been up for [revealHold]
+     * ([tiebreakRevealHold] in a tiebreak).
+     */
     fun next(playerId: String, now: Instant = Instant.now()): Boolean {
         if (stage != PartyStage.REVEAL || !isPlaying(playerId)) return false
         if (nextAllowedAt()?.let { now.isBefore(it) } == true) return false

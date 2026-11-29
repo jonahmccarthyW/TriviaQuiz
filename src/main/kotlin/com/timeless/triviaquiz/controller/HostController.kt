@@ -36,7 +36,7 @@ class HostController(
 
         model["title"] = "Host a game"
         model["code"] = room.code
-        model["joinUrls"] = joinUrls(request, room.code, publicUrl)
+        model["joinLinks"] = joinLinks(joinUrls(request, room.code, publicUrl))
         model["minPlayers"] = GameRoomService.MIN_PLAYERS
         return "host"
     }

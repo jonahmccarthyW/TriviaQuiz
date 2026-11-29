@@ -76,7 +76,9 @@ class PartyHostController(
     /** How long the answer stays up before anyone can press Next. */
     @Value("\${trivia.party.reveal-hold-ms:1500}") private val revealHoldMs: Long,
     /** Whether a tie for the lead at the end goes to a tiebreak. */
-    @Value("\${trivia.party.tiebreak:true}") private val tiebreak: Boolean
+    @Value("\${trivia.party.tiebreak:true}") private val tiebreak: Boolean,
+    /** How long a tiebreak answer stays up before anyone can press Next. */
+    @Value("\${trivia.party.tiebreak-reveal-hold-ms:5000}") private val tiebreakRevealHoldMs: Long
 ) {
 
     @GetMapping("/party/host")
@@ -88,7 +90,7 @@ class PartyHostController(
 
         model["title"] = "Host a Theme Party"
         model["code"] = room.code
-        model["joinUrls"] = joinUrls(request, room.code, publicUrl)
+        model["joinLinks"] = joinLinks(joinUrls(request, room.code, publicUrl))
         model["inLobby"] = room.phase == RoomPhase.LOBBY
         model["bonusNeedsSecond"] = room.bonusNeedsSecond
         model["timeLimit"] = room.timeLimit
@@ -263,7 +265,8 @@ class PartyHostController(
                     limitThemes = room.limitThemes,
                     themeFlash = Duration.ofMillis(themeFlashMs.coerceAtLeast(0)),
                     revealHold = Duration.ofMillis(revealHoldMs.coerceAtLeast(0)),
-                    tiebreak = tiebreak
+                    tiebreak = tiebreak,
+                    tiebreakRevealHold = Duration.ofMillis(tiebreakRevealHoldMs.coerceAtLeast(0))
                 )
             }
             room.touch()

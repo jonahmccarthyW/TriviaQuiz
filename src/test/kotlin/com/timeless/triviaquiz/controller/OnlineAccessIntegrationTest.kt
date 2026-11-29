@@ -80,6 +80,14 @@ class OnlineAccessIntegrationTest {
     }
 
     @Test
+    fun `static files are revalidated so phones never run a stale script`() {
+        for (path in listOf("/js/room.js", "/css/styles.css")) {
+            val cacheControl = request(HttpMethod.GET, path).headers.cacheControl.orEmpty()
+            assertTrue(cacheControl.contains("no-cache"), "$path: $cacheControl")
+        }
+    }
+
+    @Test
     fun `the host page still works from this computer`() {
         assertEquals(HttpStatus.OK, request(HttpMethod.GET, "/host").statusCode)
     }

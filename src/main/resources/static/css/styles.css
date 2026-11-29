@@ -226,6 +226,11 @@ ol li, ul li { margin: 0.4em 0; }
   font-variant-numeric: tabular-nums;
 }
 .join-hint { color: #9db4cd; font-size: 0.92rem; }
+/* A QR code per join address. The SVG carries its own white quiet zone for the dark card. */
+.join-links { display: flex; flex-wrap: wrap; gap: 16px 24px; margin: 4px 0 8px; }
+.join-link { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.join-link .join-url { margin: 0; }
+.join-qr { width: 180px; height: 180px; flex: none; border-radius: 6px; }
 
 /* Status headline drawn by room.js ("Your turn", "Dave's turn", ...). */
 .room-status { margin: 0 0 12px; color: var(--navy); }

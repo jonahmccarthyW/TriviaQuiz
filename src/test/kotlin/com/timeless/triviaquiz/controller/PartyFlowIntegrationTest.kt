@@ -61,6 +61,7 @@ class PartyFlowIntegrationTest {
             registry.add("trivia.party.theme-flash-ms") { "0" }
             // Likewise Next can follow a reveal straight away. ThemePartyGameTest covers the hold.
             registry.add("trivia.party.reveal-hold-ms") { "0" }
+            registry.add("trivia.party.tiebreak-reveal-hold-ms") { "0" }
         }
     }
 

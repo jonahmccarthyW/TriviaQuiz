@@ -3,13 +3,19 @@
 <h1>{{title}}</h1>
 
 <div class="join-card">
-  <p>On each phone, open a browser and go to:</p>
-  {{#joinUrls}}
-    <p class="join-url">{{.}}</p>
-  {{/joinUrls}}
-  {{^joinUrls}}
+  <p>Scan the code with a phone's camera, or open a browser and go to the address:</p>
+  <div class="join-links">
+    {{#joinLinks}}
+      <div class="join-link">
+        {{! qrSvg builds this markup from numbers only, so it is safe unescaped. }}
+        {{{qr}}}
+        <p class="join-url">{{url}}</p>
+      </div>
+    {{/joinLinks}}
+  </div>
+  {{^joinLinks}}
     <p class="error">Couldn't work out this machine's network address. Check you're on Wi-Fi.</p>
-  {{/joinUrls}}
+  {{/joinLinks}}
   <p class="join-hint">Everyone must be on the same Wi-Fi. Room code <strong>{{code}}</strong>.</p>
 </div>
 
@@ -112,7 +118,7 @@
 
 <p><a href="/">Back to home</a></p>
 
-<script src="/js/room.js?v=14"></script>
+<script src="/js/room.js?v=15"></script>
 <script src="/js/chat.js?v=2"></script>
 <script>
   startRoom({ code: '{{code}}', mount: document.getElementById('room'), host: true });

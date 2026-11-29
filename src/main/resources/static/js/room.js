@@ -22,6 +22,7 @@
   var ROW_PX = 30; // Must match .score-row's height.
   var RESULT_STAGGER_MS = 120;
   var MIN_SCALE = 10; // So the first few points don't fill the whole track.
+  var FAILURES_BEFORE_WARNING = 3;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -646,6 +647,8 @@
     var partyBoard = null;
     var pollMs = POLL_MS;
     var questionIn = null; // During a theme flash, when to poll for the question.
+    var failures = 0; // Bad responses or failed draws in a row; network blips don't count.
+    var failureBanner = null;
 
     function stop(message) {
       stopped = true;
@@ -660,23 +663,54 @@
       timer = setTimeout(poll, questionIn === null ? pollMs : Math.min(pollMs, questionIn + 40));
     }
 
+    /*
+     * A server error, a body that isn't JSON or a crash while drawing used to be retried silently,
+     * leaving "Connecting..." up for good. Now they're logged, and after a few in a row the player
+     * gets a reload button. It sits outside the mount so the party board's DOM isn't disturbed.
+     */
+    function failed(error) {
+      if (global.console) { global.console.error('Room update failed', error); }
+      failures++;
+      if (failures >= FAILURES_BEFORE_WARNING && !failureBanner) {
+        failureBanner = el('div', 'error', "Can't load the game. ");
+        var reload = el('button', null, 'Tap to reload');
+        reload.type = 'button';
+        reload.addEventListener('click', function () { global.location.reload(); });
+        failureBanner.appendChild(reload);
+        mount.parentNode.insertBefore(failureBanner, mount);
+      }
+      schedule();
+    }
+
+    function recovered() {
+      failures = 0;
+      if (failureBanner) {
+        failureBanner.remove();
+        failureBanner = null;
+      }
+    }
+
     function poll() {
       if (stopped) { return; }
       fetch('/api/room/' + code + '/state', { headers: { 'Accept': 'application/json' } })
         .then(function (response) {
           if (response.status === 404) {
             stop('This room has closed.');
-            return null;
+            return;
           }
-          return response.json();
-        })
-        .then(function (state) {
-          if (state) { render(state); }
-          schedule();
-        })
-        // A failed fetch is usually the server restarting or the phone's Wi-Fi blinking.
-        // Keep polling; the next one will pick the game back up.
-        .catch(schedule);
+          if (!response.ok) {
+            failed(new Error('HTTP ' + response.status));
+            return;
+          }
+          return response.json().then(function (state) {
+            render(state);
+            recovered();
+            schedule();
+          }).catch(failed); // Not JSON, or render threw.
+        },
+        // The fetch itself failed: usually the server restarting or the phone's Wi-Fi blinking.
+        // Keep polling quietly; the next one will pick the game back up.
+        schedule);
     }
 
     function submit(state, answer) {
